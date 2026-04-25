@@ -1,39 +1,42 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 import '../../styles/auth-shared.css';
-import axios from 'axios';
-import { useNavigate } from 'react-router-dom';
 
 const FoodPartnerRegister = () => {
-
   const navigate = useNavigate();
+  const { registerFoodPartner, loading, error, clearError } = useAuth();
+  const [formError, setFormError] = useState('');
   
-  const handleSubmit = (e) => { 
+  const handleSubmit = async (e) => { 
     e.preventDefault();
+    setFormError('');
+    clearError();
 
-    const businessName = e.target.businessName.value;
-    const contactName = e.target.contactName.value;
-    const phone = e.target.phone.value;
-    const email = e.target.email.value;
+    const businessName = e.target.businessName.value.trim();
+    const email = e.target.email.value.trim();
     const password = e.target.password.value;
-    const address = e.target.address.value;
 
-    axios.post("http://localhost:3000/api/auth/food-partner/register", {
-      name:businessName,
-      contactName,
-      phone,
-      email,
-      password,
-      address
-    }, { withCredentials: true })
-      .then(response => {
-        console.log(response.data);
-        navigate("/create-food"); // Redirect to create food page after successful registration
-      })
-      .catch(error => {
-        console.error("There was an error registering!", error);
-      });
+    if (!businessName || !email || !password) {
+      setFormError('Please fill in all required fields');
+      return;
+    }
+
+    if (password.length < 6) {
+      setFormError('Password must be at least 6 characters');
+      return;
+    }
+
+    const result = await registerFoodPartner(businessName, email, password);
+
+    if (result.success) {
+      navigate("/create-food");
+    } else {
+      setFormError(result.error);
+    }
   };
+
+  const displayError = formError || error;
 
   return (
     <div className="auth-page-wrapper">
@@ -45,38 +48,59 @@ const FoodPartnerRegister = () => {
         <nav className="auth-alt-action" style={{marginTop: '-4px'}}>
           <strong style={{fontWeight:600}}>Switch:</strong> <Link to="/user/register">User</Link> • <Link to="/food-partner/register">Food partner</Link>
         </nav>
+
+        {displayError && (
+          <div className="auth-alert auth-alert-error" role="alert">
+            {displayError}
+          </div>
+        )}
+
         <form className="auth-form" onSubmit={handleSubmit} noValidate>
           <div className="field-group">
             <label htmlFor="businessName">Business Name</label>
-            <input id="businessName" name="businessName" placeholder="Tasty Bites" autoComplete="organization" />
+            <input 
+              id="businessName" 
+              name="businessName" 
+              placeholder="Tasty Bites" 
+              autoComplete="organization"
+              disabled={loading}
+              required
+            />
           </div>
-          <div className="two-col">
-            <div className="field-group">
-              <label htmlFor="contactName">Contact Name</label>
-              <input id="contactName" name="contactName" placeholder="Jane Doe" autoComplete="name" />
-            </div>
-            <div className="field-group">
-              <label htmlFor="phone">Phone</label>
-              <input id="phone" name="phone" placeholder="+1 555 123 4567" autoComplete="tel" />
-            </div>
+          <div className="field-group">
+            <label htmlFor="email">Email</label>
+            <input 
+              id="email" 
+              name="email" 
+              type="email" 
+              placeholder="business@example.com" 
+              autoComplete="email"
+              disabled={loading}
+              required
+            />
           </div>
-            <div className="field-group">
-              <label htmlFor="email">Email</label>
-              <input id="email" name="email" type="email" placeholder="business@example.com" autoComplete="email" />
-            </div>
           <div className="field-group">
             <label htmlFor="password">Password</label>
-            <input id="password" name="password" type="password" placeholder="Create password" autoComplete="new-password" />
+            <input 
+              id="password" 
+              name="password" 
+              type="password" 
+              placeholder="Create password" 
+              autoComplete="new-password"
+              disabled={loading}
+              required
+            />
           </div>
-          <div className="field-group">
-            <label htmlFor="address">Address</label>
-            <input id="address" name="address" placeholder="123 Market Street" autoComplete="street-address" />
-            <p className="small-note">Full address helps customers find you faster.</p>
-          </div>
-          <button className="auth-submit" type="submit">Create Partner Account</button>
+          <button 
+            className="auth-submit" 
+            type="submit"
+            disabled={loading}
+          >
+            {loading ? 'Creating account...' : 'Create Partner Account'}
+          </button>
         </form>
         <div className="auth-alt-action">
-          Already a partner? <Link to="/food-partner/login">Sign in</Link>
+          Already a partner? <Link to="/food-partner/login" onClick={(e) => !loading && null}>Sign in</Link>
         </div>
       </div>
     </div>

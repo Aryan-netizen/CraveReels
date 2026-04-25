@@ -1,0 +1,116 @@
+.explore-container {
+  padding: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-bottom: 100px;
+}
+
+.explore-header {
+  margin-bottom: 30px;
+}
+
+.explore-header h1 {
+  font-size: 2rem;
+  color: #ff6b35;
+  margin: 0;
+  font-weight: 700;
+}
+
+.explore-header p {
+  color: #666;
+  margin: 10px 0 0 0;
+}
+
+.foodpartner-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 20px;
+}
+
+.foodpartner-card {
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  cursor: pointer;
+}
+
+.foodpartner-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+}
+
+.foodpartner-image {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  background: #f0f0f0;
+  overflow: hidden;
+}
+
+.foodpartner-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.foodpartner-info {
+  padding: 15px;
+}
+
+.foodpartner-info h3 {
+  margin: 0 0 8px 0;
+  font-size: 1.1rem;
+  color: #333;
+  font-weight: 600;
+}
+
+.foodpartner-info .cuisine {
+  color: #ff6b35;
+  font-size: 0.9rem;
+  margin: 5px 0;
+}
+
+.foodpartner-info .location {
+  color: #999;
+  font-size: 0.85rem;
+  margin: 5px 0 10px 0;
+}
+
+.view-btn {
+  display: inline-block;
+  background: #ff6b35;
+  color: white;
+  padding: 8px 16px;
+  border-radius: 6px;
+  text-decoration: none;
+  font-size: 0.9rem;
+  transition: background 0.3s ease;
+}
+
+.view-btn:hover {
+  background: #e55a25;
+}
+
+.no-data {
+  text-align: center;
+  color: #999;
+  padding: 40px 20px;
+  font-size: 1.1rem;
+}
+
+@media (max-width: 768px) {
+  .explore-container {
+    padding: 15px;
+  }
+
+  .explore-header h1 {
+    font-size: 1.5rem;
+  }
+
+  .foodpartner-grid {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 15px;
+  }
+}

@@ -9,6 +9,10 @@ const CreateFood = () => {
     const [ videoFile, setVideoFile ] = useState(null);
     const [ videoURL, setVideoURL ] = useState('');
     const [ fileError, setFileError ] = useState('');
+    const [ loading, setLoading ] = useState(false);
+    const [ uploadProgress, setUploadProgress ] = useState(0);
+    const [ successMessage, setSuccessMessage ] = useState('');
+    const [ errorMessage, setErrorMessage ] = useState('');
     const fileInputRef = useRef(null);
 
     const navigate = useNavigate();
@@ -50,23 +54,62 @@ const CreateFood = () => {
     const onSubmit = async (e) => {
         e.preventDefault();
 
-        const formData = new FormData();
+        if (!name.trim()) {
+            setErrorMessage('Please enter a food name');
+            return;
+        }
 
-        formData.append('name', name);
-        formData.append('description', description);
-        formData.append("mama", videoFile);
+        if (!videoFile) {
+            setErrorMessage('Please select a video file');
+            return;
+        }
 
-        const response = await axios.post("http://localhost:3000/api/food", formData, {
-            withCredentials: true,
-        })
+        setLoading(true);
+        setErrorMessage('');
+        setSuccessMessage('');
+        setUploadProgress(0);
 
-        console.log(response.data);
-        navigate("/"); // Redirect to home or another page after successful creation
-        // Optionally reset
-        // setName(''); setDescription(''); setVideoFile(null);
+        try {
+            const formData = new FormData();
+            formData.append('name', name.trim());
+            formData.append('description', description.trim());
+            formData.append("video", videoFile);
+
+            const response = await axios.post("http://localhost:3000/api/food", formData, {
+                withCredentials: true,
+                headers: {
+                    'Content-Type': 'multipart/form-data'
+                },
+                onUploadProgress: (progressEvent) => {
+                    const percentCompleted = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+                    setUploadProgress(percentCompleted);
+                }
+            })
+
+            console.log(response.data);
+            setSuccessMessage('🎉 Video posted successfully!');
+            
+            // Reset form after 2 seconds
+            setTimeout(() => {
+                setName('');
+                setDescription('');
+                setVideoFile(null);
+                setVideoURL('');
+                setErrorMessage('');
+                setSuccessMessage('');
+                navigate("/"); // Redirect to home
+            }, 2000);
+        } catch (error) {
+            const errorMsg = error.response?.data?.message || error.message || 'Failed to post video. Please try again.';
+            setErrorMessage(errorMsg);
+            console.error('Upload error:', error);
+        } finally {
+            setLoading(false);
+            setUploadProgress(0);
+        }
     };
 
-    const isDisabled = useMemo(() => !name.trim() || !videoFile, [ name, videoFile ]);
+    const isDisabled = useMemo(() => !name.trim() || !videoFile || loading, [ name, videoFile, loading ]);
 
     return (
         <div className="create-food-page">
@@ -77,6 +120,26 @@ const CreateFood = () => {
                 </header>
 
                 <form className="create-food-form" onSubmit={onSubmit}>
+                    {successMessage && (
+                        <div className="alert alert-success" role="alert">
+                            {successMessage}
+                        </div>
+                    )}
+
+                    {errorMessage && (
+                        <div className="alert alert-error" role="alert">
+                            {errorMessage}
+                        </div>
+                    )}
+
+                    {loading && (
+                        <div className="upload-progress">
+                            <div className="progress-bar">
+                                <div className="progress-fill" style={{ width: `${uploadProgress}%` }}></div>
+                            </div>
+                            <p className="progress-text">Uploading... {uploadProgress}%</p>
+                        </div>
+                    )}
                     <div className="field-group">
                         <label htmlFor="foodVideo">Food Video</label>
                         <input
@@ -157,7 +220,14 @@ const CreateFood = () => {
 
                     <div className="form-actions">
                         <button className="btn-primary" type="submit" disabled={isDisabled}>
-                            Save Food
+                            {loading ? (
+                                <>
+                                    <span className="spinner"></span>
+                                    Posting...
+                                </>
+                            ) : (
+                                'Post Video'
+                            )}
                         </button>
                     </div>
                 </form>

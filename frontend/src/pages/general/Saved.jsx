@@ -9,7 +9,7 @@ const Saved = () => {
     useEffect(() => {
         axios.get("http://localhost:3000/api/food/save", { withCredentials: true })
             .then(response => {
-                const savedFoods = response.data.savedFoods.map((item) => ({
+                const savedFoods = response.data.savedFoods?.map((item) => ({
                     _id: item.food._id,
                     video: item.food.video,
                     description: item.food.description,
@@ -17,8 +17,12 @@ const Saved = () => {
                     savesCount: item.food.savesCount,
                     commentsCount: item.food.commentsCount,
                     foodPartner: item.food.foodPartner,
-                }))
+                })) || []
                 setVideos(savedFoods)
+            })
+            .catch(error => {
+                console.error('Error fetching saved foods:', error)
+                setVideos([])
             })
     }, [])
 

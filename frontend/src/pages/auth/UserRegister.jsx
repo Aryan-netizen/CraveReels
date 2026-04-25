@@ -1,36 +1,44 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 import '../../styles/auth-shared.css';
-import axios from 'axios';
-import { useNavigate } from 'react-router-dom';
 
 const UserRegister = () => {
-
     const navigate = useNavigate();
+    const { registerUser, loading, error, clearError } = useAuth();
+    const [formError, setFormError] = useState('');
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        setFormError('');
+        clearError();
 
-        const firstName = e.target.firstName.value;
-        const lastName = e.target.lastName.value;
-        const email = e.target.email.value;
+        const firstName = e.target.firstName.value.trim();
+        const lastName = e.target.lastName.value.trim();
+        const email = e.target.email.value.trim();
         const password = e.target.password.value;
 
+        if (!firstName || !lastName || !email || !password) {
+            setFormError('Please fill in all fields');
+            return;
+        }
 
-        const response = await axios.post("http://localhost:3000/api/auth/user/register", {
-            fullName: firstName + " " + lastName,
-            email,
-            password
-        },
-        {
-            withCredentials: true
-        })
+        if (password.length < 6) {
+            setFormError('Password must be at least 6 characters');
+            return;
+        }
 
-        console.log(response.data);
+        const fullName = `${firstName} ${lastName}`;
+        const result = await registerUser(fullName, email, password);
 
-        navigate("/")
-
+        if (result.success) {
+            navigate("/");
+        } else {
+            setFormError(result.error);
+        }
     };
+
+    const displayError = formError || error;
 
     return (
         <div className="auth-page-wrapper">
@@ -42,29 +50,72 @@ const UserRegister = () => {
                 <nav className="auth-alt-action" style={{ marginTop: '-4px' }}>
                     <strong style={{ fontWeight: 600 }}>Switch:</strong> <Link to="/user/register">User</Link> • <Link to="/food-partner/register">Food partner</Link>
                 </nav>
+
+                {displayError && (
+                    <div className="auth-alert auth-alert-error" role="alert">
+                        {displayError}
+                    </div>
+                )}
+
                 <form className="auth-form" onSubmit={handleSubmit} noValidate>
                     <div className="two-col">
                         <div className="field-group">
                             <label htmlFor="firstName">First Name</label>
-                            <input id="firstName" name="firstName" placeholder="Jane" autoComplete="given-name" />
+                            <input 
+                                id="firstName" 
+                                name="firstName" 
+                                placeholder="Jane" 
+                                autoComplete="given-name"
+                                disabled={loading}
+                                required
+                            />
                         </div>
                         <div className="field-group">
                             <label htmlFor="lastName">Last Name</label>
-                            <input id="lastName" name="lastName" placeholder="Doe" autoComplete="family-name" />
+                            <input 
+                                id="lastName" 
+                                name="lastName" 
+                                placeholder="Doe" 
+                                autoComplete="family-name"
+                                disabled={loading}
+                                required
+                            />
                         </div>
                     </div>
                     <div className="field-group">
                         <label htmlFor="email">Email</label>
-                        <input id="email" name="email" type="email" placeholder="you@example.com" autoComplete="email" />
+                        <input 
+                            id="email" 
+                            name="email" 
+                            type="email" 
+                            placeholder="you@example.com" 
+                            autoComplete="email"
+                            disabled={loading}
+                            required
+                        />
                     </div>
                     <div className="field-group">
                         <label htmlFor="password">Password</label>
-                        <input id="password" name="password" type="password" placeholder="••••••••" autoComplete="new-password" />
+                        <input 
+                            id="password" 
+                            name="password" 
+                            type="password" 
+                            placeholder="••••••••" 
+                            autoComplete="new-password"
+                            disabled={loading}
+                            required
+                        />
                     </div>
-                    <button className="auth-submit" type="submit">Sign Up</button>
+                    <button 
+                        className="auth-submit" 
+                        type="submit"
+                        disabled={loading}
+                    >
+                        {loading ? 'Creating account...' : 'Sign Up'}
+                    </button>
                 </form>
                 <div className="auth-alt-action">
-                    Already have an account? <Link to="/user/login">Sign in</Link>
+                    Already have an account? <Link to="/user/login" onClick={(e) => !loading && null}>Sign in</Link>
                 </div>
             </div>
         </div>
